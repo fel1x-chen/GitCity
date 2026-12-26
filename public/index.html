@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090e1b">
+  <title>GitCity · 代码城市</title>
+  <link rel="icon" href="city.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <button id="brand" title="返回城市全景"><img src="city.svg" alt=""><b>GitCity</b></button>
+    <span class="divider"></span>
+    <button id="repo" class="ghost" title="切换仓库">
+      <svg class="github" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      <span id="owner"></span><b id="name">shell-agent</b><i data-i="chevron-down"></i>
+    </button>
+    <div class="anchor">
+      <button id="branch" class="surface"><i data-i="git-branch"></i><span>main</span><i data-i="chevron-down"></i></button>
+      <div id="branches" class="panel popup" hidden></div>
+    </div>
+    <span class="grow"></span>
+    <button id="search" class="surface" title="搜索文件（/）"><i data-i="search"></i><span>搜索文件</span><kbd>/</kbd></button>
+    <button id="help" class="ghost square" title="操作指南"><i data-i="circle-help"></i></button>
+    <button id="import" class="primary"><i data-i="plus"></i><span>导入仓库</span></button>
+  </header>
+  <main>
+    <canvas id="city" aria-label="Git 仓库的三维城市，可拖动旋转、右键平移、滚轮缩放"></canvas>
+    <div class="shade"></div>
+    <div id="labels"></div>
+    <aside id="overview" class="panel">
+      <button id="fold"><i data-i="chart-no-axes-column"></i>城市概览<span class="grow"></span><i data-i="chevron-up"></i></button>
+      <div id="overviewBody">
+        <div class="stats">
+          <div><span><i data-i="files"></i>文件</span><strong id="files">–</strong></div>
+          <div><span><i data-i="code-xml"></i>代码行</span><strong id="lines">–</strong></div>
+          <div><span><i data-i="git-commit-horizontal"></i>提交</span><strong id="commits">–</strong></div>
+          <button id="people"><span><i data-i="users"></i>贡献者</span><strong id="contributors">–</strong></button>
+        </div>
+        <section class="districts">
+          <h2><i data-i="layers"></i>街区分布<span class="grow"></span><small id="districtCount"></small></h2>
+          <div id="districtList"></div>
+        </section>
+      </div>
+    </aside>
+    <button id="compass" title="重置视角" aria-label="重置视角">
+      <svg viewBox="0 0 84 84" fill="none">
+        <circle cx="42" cy="42" r="32" stroke="#7c92b5" opacity=".34"/>
+        <circle cx="42" cy="42" r="28" stroke="#9caece" stroke-width="3" stroke-dasharray="1 6.33" opacity=".53"/>
+        <g id="needle">
+          <text x="42" y="8" font-size="10.5" fill="#cde0fc" text-anchor="middle" font-weight="700">N</text>
+          <path fill="#56f2dc" d="M42 17 50 49 42 43 34 49Z"/>
+          <path fill="#1e9cb3" d="M42 17 50 49 42 43Z"/>
+          <path fill="#909cbd" d="m42 67 7-15-7-5-7 5Z"/>
+        </g>
+      </svg>
+    </button>
+    <div id="tools">
+      <div class="anchor">
+        <button class="panel square" id="layer" title="城市图层"><i data-i="layers-2"></i></button>
+        <section id="layerPanel" hidden class="panel popup"><h2>城市图层</h2><div id="switches"></div></section>
+      </div>
+      <div class="panel stack">
+        <button class="square" id="zoomIn" title="放大"><i data-i="plus"></i></button>
+        <button class="square" id="zoomOut" title="缩小"><i data-i="minus"></i></button>
+        <button class="square" id="reset" title="城市全景（H）"><i data-i="locate"></i></button>
+      </div>
+      <button class="panel square" id="fullscreen" title="全屏（F）"><i data-i="maximize"></i></button>
+    </div>
+    <div id="hints"><i data-i="mouse"></i>左键旋转<em></em>右键平移<em></em>滚轮缩放</div>
+    <section id="inspector" class="panel" hidden></section>
+    <div id="tooltip" class="panel" hidden></div>
+    <section id="timeline" class="panel">
+      <div class="trackTop">
+        <div class="playback">
+          <button id="prev" title="上一次提交（←）"><i data-i="skip-back"></i></button>
+          <button id="play" class="primary" title="播放历史（空格）"><i data-i="play"></i></button>
+          <button id="next" title="下一次提交（→）"><i data-i="skip-forward"></i></button>
+          <div class="anchor">
+            <button id="speed" class="surface"><span>1×</span><i data-i="chevron-down"></i></button>
+            <div id="speeds" class="popup panel" hidden></div>
+          </div>
+        </div>
+        <span class="divider"></span>
+        <button id="commit" title="查看提交详情"><span id="sha"></span><span id="subject"></span></button>
+        <button id="author" title="查看贡献者"><span class="avatar"></span><span id="by"></span></button>
+        <span class="divider"></span>
+        <span id="date"></span><span id="progress"><b></b><span></span></span>
+      </div>
+      <div class="scrub">
+        <canvas id="wave"></canvas>
+        <div id="marker"></div>
+        <input id="seek" type="range" min="0" max="1" value="1" aria-label="Git 提交时间轴">
+        <span id="scrubTime" class="panel" hidden></span>
+      </div>
+      <div id="dates"></div>
+    </section>
+    <div id="busy" class="panel" hidden><i data-i="orbit"></i><span>正在生成城市…</span></div>
+    <div id="notice" class="panel" role="status" hidden></div>
+  </main>
+  <dialog id="modal" class="panel">
+    <div class="modalTitle"><h2></h2><button id="close" class="square" aria-label="关闭"><i data-i="x"></i></button></div>
+    <div id="contents"></div>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
