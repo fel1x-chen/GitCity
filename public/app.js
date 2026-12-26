@@ -570,7 +570,7 @@ $('#help').onclick = () => {
   dialog(
     '探索 GitCity',
     '<div class="guide"><b>旋转 / 平移</b><span>左键拖动 / 右键拖动，触屏用单指 / 双指拖动</span><b>缩放</b><span>滚轮或双指捏合</span><b>定位</b><span>点击街区或建筑，按 H 回到全景</span><b>历史回放</b><span>空格播放或暂停，← → 逐次查看提交。时间轴按提交排列，柱高反映增删行数。</span><b>快捷键</b><span>/ 搜索文件　F 全屏　Esc 退出选择</span></div><hr>' +
-      '<div class="guide"><b>建筑 / 街区</b><span>每个文件对应一栋楼，楼高按文本行数缩放。颜色区分顶层目录，根目录标为 /。</span><b>道路 / 高架桥</b><span>静态推断 Python 与 JS / TS 的跨文件调用和导入。全景展示代表性连接，点击建筑查看关联文件。</span><b>居民</b><span>按提交作者姓名统计。点击贡献者可跳转至其最近提交。</span><b>火灾</b><span>提交标题含 fix、bug、修复等词时，标亮这次改动的建筑，供回顾修复记录。</span><b>技术债</b><span>带 TODO、FIXME 或 HACK 标记的文件呈锈色。二进制和超过 1 MiB 的文件不分析标记与依赖。</span></div>',
+      '<div class="guide"><b>建筑 / 街区</b><span>每个文件对应一栋楼，楼高按文本行数缩放。主色区分顶层目录，子目录用相近色，根目录标为 /。</span><b>道路 / 高架桥</b><span>静态推断 Python 与 JS / TS 的跨文件调用和导入。全景展示代表性连接，点击建筑查看关联文件。</span><b>居民</b><span>按提交作者姓名统计。点击贡献者可跳转至其最近提交。</span><b>火灾</b><span>提交标题含 fix、bug、修复等词时，标亮这次改动的建筑，供回顾修复记录。</span><b>技术债</b><span>带 TODO、FIXME 或 HACK 标记的文件呈锈色。二进制和超过 1 MiB 的文件不分析标记与依赖。</span></div>',
   )
 }
 function fileName(branch) {

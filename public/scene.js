@@ -42,15 +42,16 @@ void main() {
   vec2 edge = min(vUv,1.-vUv);
   float bright = float(abs(idx-hover)<.25);
   float light = side.z*.12+side.x*-.14;
-  vec3 white = mix(c,vec3(.9,1.,1.),.52);
+  vec3 white = mix(c,vec3(.9,1.,1.),.37);
+  vec3 gold = vec3(1.,.72,.34);
   vec3 ink = vec3(.014,.032,.088);
   float y = vUv.y;
   float x = vUv.x;
   vec3 col;
   if(side.y>.5){
     float margin = min(edge.x,edge.y);
-    col = ink + c*(.18+.29*style);
-    col += c*(1.-smoothstep(.00,.10,margin))*.5;
+    col = ink + c*(.22+.36*style);
+    col += c*(1.-smoothstep(.00,.11,margin))*.58;
     col = mix(col,white,.85*(1.-smoothstep(.012,.033,margin)));
     if(margin>.18 && style<.66) col*=.55;
     if(abs(margin-.2)<.022 && style<.66) col+=c*.4;
@@ -69,9 +70,11 @@ void main() {
     float glow = .018+.14*lum + step(.68,lum)*.65 + band*.14;
     if(style>.67) glow = .08+.43*row+.30*band;
     if (style<.25) glow*=.6+.55*step(.37,r(vec2(cell.x,idx)));
-    col = ink + c*(.12+light*.49+.08*y);
+    col = ink + c*(.14+light*.49+.12*y);
     col+=c*.06*(1.-smoothstep(.05,.48,edge.x));
-    col+=mix(c,white,lum*.42) * glow*pane*(.87+light);
+    vec3 lamp = mix(c,white,lum*.36);
+    if (lum>.94 || row>.92) lamp = gold;
+    col+=lamp * glow*pane*(.97+light);
     if(f.y<.09) col*=.68;
     if (edge.x<.025 || y>.983 || y<.018) col = c*(.64+light)+.04;
     if (style<.3 && abs(x-.086)<.021) col = white;
@@ -395,7 +398,7 @@ export function cityScene(canvas, onPick, onHover, onMove) {
     }
     const now = performance.now()
     for (const b of frame.buildings.values()) {
-      const c = rgb(b.color)
+      const c = rgb(b.color).offsetHSL(b.tone + b.block.tone, 0, (hash(b.id) - 0.5) * 0.14)
       const hot = selected === b.id
       const opacity = highlight(b) ? 1 : 0.19
       if (hot) c.setRGB(1, 0.96, 0.65)

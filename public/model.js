@@ -1,15 +1,18 @@
 export const number = (n) => n.toLocaleString('en-US')
 export const street = 9.5
 const palette = [
-  '#37e6ff',
-  '#aa79ff',
-  '#547aff',
-  '#27edbd',
-  '#ff70ba',
-  '#ffa85c',
-  '#ffdb74',
-  '#89a5ff',
-  '#4fadff',
+  '#28daff',
+  '#ff58c0',
+  '#428dff',
+  '#22eeb1',
+  '#b879ff',
+  '#ff744c',
+  '#ffe16b',
+  '#abed63',
+  '#ff9f4b',
+  '#f470ff',
+  '#52f7df',
+  '#8683ff',
 ]
 const names = ['src', 'tests', 'docs', 'platform', 'scripts', 'deploy', '/', '.github']
 const anchors = [
@@ -41,11 +44,22 @@ export function hash(n) {
 
 export function timeline(data) {
   const districts = [...new Set(data.files.map((path) => (path.includes('/') ? path.split('/')[0] : '/')))]
-  const ids = new Map(districts.map((d, i) => [d, names.includes(d) ? names.indexOf(d) : i + 8]))
+  const available = palette.filter((_, i) => !districts.includes(names[i]))
+  const styles = new Map()
+  let next = 0
+  districts.forEach((d, i) => {
+    const known = names.indexOf(d)
+    const sector = known < 0 ? i + names.length : known
+    const color = known < 0 ? available[next++ % available.length] : palette[known]
+    styles.set(d, { sector, color })
+  })
   const files = data.files.map((path, id) => {
     const district = path.includes('/') ? path.split('/')[0] : '/'
-    const sector = ids.get(district)
-    return { id, path, district, sector, color: palette[sector % palette.length] }
+    const end = path.indexOf('/', district.length + 1)
+    let key = 0
+    for (let i = 0; i < end; i++) key = (key * 31 + path.charCodeAt(i)) | 0
+    const tone = end < 0 ? 0 : (hash(key) - 0.5) * 0.19
+    return { id, path, district, ...styles.get(district), tone }
   })
   const changes = new Map(),
     residents = new Map(),
@@ -188,7 +202,8 @@ function layout(districts) {
   for (const d of districts) {
     for (const b of d.files) {
       const block = b.block
-      if (!blocks.has(block.key)) blocks.set(block.key, { x: block.x, z: block.z, district: d })
+      if (!blocks.has(block.key))
+        blocks.set(block.key, { x: block.x, z: block.z, district: d, tone: (hash(block.key) - 0.5) * 0.11 })
       b.block = blocks.get(block.key)
       b.w = (1.45 + hash(b.id * 4) * 0.68) * (b.height > 10 ? 1.12 : 1)
       b.d = (1.49 + hash(b.id * 3 + 1) * 0.7) * (b.height > 10 ? 1.1 : 1)
