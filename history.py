@@ -86,8 +86,6 @@ def _read_blobs(repo, blobs):
     sizes = _git(repo, "cat-file", "--batch-check=%(objectsize)",
                  data=b"\n".join(blobs) + b"\n").splitlines()
     sizes = list(map(int, sizes))
-    if sum(sizes) > 1024**3:
-        raise ValueError("该分支的历史文件解压后超过 1 GiB，暂不支持。")
     batch = []
     total = 0
     for i, (oid, size) in enumerate(zip(blobs, sizes), start=1):
